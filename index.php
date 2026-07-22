@@ -1,5 +1,18 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Bulk Group Operations tool – main page.
@@ -15,18 +28,18 @@ require_once(__DIR__ . '/classes/form.php');
 
 use local_groupbulkops\processor;
 
-// ── Parameters ──────────────────────────────────────────────────────────────
+// Parameters.
 $courseid   = required_param('id',         PARAM_INT);
 $activemode = optional_param('activemode', 'advanced', PARAM_ALPHA);
 
-// ── Auth & context ───────────────────────────────────────────────────────────
+// Auth & context.
 $course  = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
 $context = context_course::instance($courseid);
 
 require_login($course);
 require_capability('local/groupbulkops:use', $context);
 
-// ── Page setup ───────────────────────────────────────────────────────────────
+// Page setup.
 $pageurl = new moodle_url('/local/groupbulkops/index.php', [
     'id'         => $courseid,
     'activemode' => $activemode,
@@ -39,7 +52,7 @@ $PAGE->set_pagelayout('incourse');
 $PAGE->set_title(get_string('managegroups', 'local_groupbulkops'));
 $PAGE->set_heading($course->fullname);
 
-// ── Course groups for fast-mode selector ─────────────────────────────────────
+// Course groups for fast-mode selector.
 $coursegroups = groups_get_all_groups($courseid);
 $groupoptions = [];
 foreach ($coursegroups as $g) {
@@ -47,11 +60,11 @@ foreach ($coursegroups as $g) {
 }
 asort($groupoptions);
 
-// ── Forms ────────────────────────────────────────────────────────────────────
+// Forms.
 $advancedform = new local_groupbulkops_advanced_form($pageurl, ['courseid' => $courseid]);
 $fastform     = new local_groupbulkops_fast_form($pageurl, ['courseid' => $courseid, 'groups' => $groupoptions]);
 
-// ── Submission handling ───────────────────────────────────────────────────────
+// Submission handling.
 $results = null;
 $dryrun  = false;
 
@@ -79,11 +92,11 @@ if ($activemode === 'advanced' && ($data = $advancedform->get_data())) {
     $results = $proc;
 }
 
-// ── Output ────────────────────────────────────────────────────────────────────
+// Output.
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('managegroups', 'local_groupbulkops'));
 
-// ── Results / preview block ───────────────────────────────────────────────────
+// Results / preview block.
 if ($results !== null) {
     if ($dryrun) {
         echo $OUTPUT->heading(get_string('previewheading', 'local_groupbulkops'), 3);
@@ -129,10 +142,10 @@ if ($results !== null) {
 
             $icon = match($entry['type']) {
                 'success'   => '✔ ',
-                'info'      => '→ ',   // dry-run would-do
+                'info'      => '→ ',   // Dry-run would-do.
                 'warning'   => '⚠ ',
                 'danger'    => '✖ ',
-                'secondary' => '— ',   // already a member / no-op
+                'secondary' => '— ',   // Already a member / no-op.
                 default     => '  ',
             };
             $cls = 'list-group-item list-group-item-' . $entry['type'] . ' py-1';
@@ -142,7 +155,7 @@ if ($results !== null) {
     }
 }
 
-// ── Mode tabs ─────────────────────────────────────────────────────────────────
+// Mode tabs.
 $tabs = [
     new tabobject(
         'advanced',
@@ -157,14 +170,14 @@ $tabs = [
 ];
 echo $OUTPUT->tabtree($tabs, $activemode);
 
-// ── Render active form ────────────────────────────────────────────────────────
+// Render active form.
 if ($activemode === 'fast') {
     $fastform->display();
 } else {
     $advancedform->display();
 }
 
-// ── Back link ─────────────────────────────────────────────────────────────────
+// Back link.
 echo html_writer::tag('p',
     html_writer::link(
         new moodle_url('/course/view.php', ['id' => $courseid]),

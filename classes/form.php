@@ -1,5 +1,18 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Form definitions for local_groupbulkops.
@@ -87,7 +100,7 @@ class local_groupbulkops_advanced_form extends local_groupbulkops_base_form {
         $mform->addElement('hidden', 'mode', 'advanced');
         $mform->setType('mode', PARAM_ALPHA);
 
-        // ── Student–Group list ────────────────────────────────────────────
+        // Student-Group list.
         $mform->addElement(
             'textarea',
             'studentgrouplist',
@@ -98,10 +111,10 @@ class local_groupbulkops_advanced_form extends local_groupbulkops_base_form {
         $mform->addHelpButton('studentgrouplist', 'studentgrouplist', 'local_groupbulkops');
         $mform->addRule('studentgrouplist', null, 'required', null, 'client');
 
-        // ── Sync mode ─────────────────────────────────────────────────────
+        // Sync mode.
         $this->add_sync_mode_selector();
 
-        // ── Buttons: Validate + Process ───────────────────────────────────
+        // Buttons: Validate + Process.
         $this->add_validate_process_buttons();
     }
 
@@ -130,7 +143,7 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         $mform->addElement('hidden', 'mode', 'fast');
         $mform->setType('mode', PARAM_ALPHA);
 
-        // ── Student list ──────────────────────────────────────────────────
+        // Student list.
         $mform->addElement(
             'textarea',
             'studentlist',
@@ -141,7 +154,7 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         $mform->addHelpButton('studentlist', 'studentlist', 'local_groupbulkops');
         $mform->addRule('studentlist', null, 'required', null, 'client');
 
-        // ── Existing group selector ───────────────────────────────────────
+        // Existing group selector.
         $groupoptions = [0 => get_string('choosedots')];
         foreach ($groups as $gid => $gname) {
             $groupoptions[$gid] = $gname;
@@ -154,7 +167,7 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         );
         $mform->addHelpButton('existinggroup', 'targetgroup', 'local_groupbulkops');
 
-        // ── OR new group name ─────────────────────────────────────────────
+        // OR new group name.
         $mform->addElement(
             'text',
             'newgroupname',
@@ -164,10 +177,10 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         $mform->setType('newgroupname', PARAM_TEXT);
         $mform->addHelpButton('newgroupname', 'newgroupname', 'local_groupbulkops');
 
-        // ── Sync mode ─────────────────────────────────────────────────────
+        // Sync mode.
         $this->add_sync_mode_selector();
 
-        // ── Buttons: Validate + Process ───────────────────────────────────
+        // Buttons: Validate + Process.
         $this->add_validate_process_buttons();
     }
 
@@ -176,9 +189,9 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         if (empty(trim($data['studentlist']))) {
             $errors['studentlist'] = get_string('noentries', 'local_groupbulkops');
         }
-        $hasExisting = !empty($data['existinggroup']) && $data['existinggroup'] != 0;
-        $hasNew      = !empty(trim($data['newgroupname'] ?? ''));
-        if (!$hasExisting && !$hasNew) {
+        $hasexisting = !empty($data['existinggroup']) && $data['existinggroup'] != 0;
+        $hasnew      = !empty(trim($data['newgroupname'] ?? ''));
+        if (!$hasexisting && !$hasnew) {
             $errors['newgroupname'] = get_string('nogroupselected', 'local_groupbulkops');
         }
         return $errors;

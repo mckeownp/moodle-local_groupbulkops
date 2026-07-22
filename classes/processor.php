@@ -1,5 +1,18 @@
 <?php
 // This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Processing logic for local_groupbulkops.
@@ -52,8 +65,7 @@ class processor {
         return $this->dryrun;
     }
 
-    // ── Public entry points ────────────────────────────────────────────────
-
+    // Public entry points.
     /**
      * Advanced mode: parse "student,group" lines and process (or preview) them.
      *
@@ -63,7 +75,7 @@ class processor {
     public function process_advanced(string $rawlist, bool $syncmode): void {
         // Build map: groupname => [ [userid, lineno], ... ]
         // We track line numbers so each log entry can reference its source line.
-        $groupmap = [];   // groupname => [userid => lineno]
+        $groupmap = [];   // Groupname => [userid => lineno].
         $lines    = preg_split('/\r?\n/', trim($rawlist));
 
         foreach ($lines as $lineno => $line) {
@@ -193,8 +205,7 @@ class processor {
         }
     }
 
-    // ── Private helpers ────────────────────────────────────────────────────
-
+    // Private helpers.
     /**
      * Resolve a student identifier to a user record.
      *
@@ -359,8 +370,7 @@ class processor {
         return fullname($this->pad_name_fields($u)) . " ({$u->email})";
     }
 
-    // ── Logging helpers ────────────────────────────────────────────────────
-
+    // Logging helpers.
     /** Green: action was taken. */
     protected function log_success(string $msg, ?int $line = null): void {
         $this->log[] = ['type' => 'success', 'msg' => $msg, 'line' => $line];

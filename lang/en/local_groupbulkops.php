@@ -5,6 +5,14 @@
 // it under the terms of the GNU General Public License as published by
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
  * Language strings for local_groupbulkops.
@@ -17,15 +25,14 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['pluginname']              = 'Bulk Group Operations';
-$string['plugindesc']              = 'Bulk assign students to course groups.';
 $string['bulkgroupops']            = 'Bulk Group Operations';
 
-// Page titles & headings
+// Page titles & headings.
 $string['managegroups']            = 'Bulk Group Operations';
 $string['advancedmode']            = 'Advanced mode (student,group per line)';
 $string['fastmode']                = 'Fast mode (students → one group)';
 
-// Advanced mode
+// Advanced mode.
 $string['studentgrouplist']        = 'Student–Group list';
 $string['studentgrouplist_help']   = 'Paste one entry per line in the format: <code>studentid_or_email,groupname</code><br>
 Two columns copied directly from a spreadsheet (tab-separated) are also accepted.<br>
@@ -35,7 +42,7 @@ $string['syncmode_help']           = 'When checked, any student currently in one
 $string['addonly']                 = 'Add students to groups (keep existing members)';
 $string['syncgroups']              = 'Sync: remove unlisted students from listed groups';
 
-// Fast mode
+// Fast mode.
 $string['studentlist']             = 'Student list';
 $string['studentlist_help']        = 'Paste one student ID or email per line.';
 $string['targetgroup']             = 'Target group';
@@ -43,13 +50,12 @@ $string['targetgroup_help']        = 'Select an existing group, or type a new gr
 $string['newgroupname']            = 'Create new group (leave blank to use selection above)';
 $string['newgroupname_help']       = 'If filled in, a new group with this name will be created and all listed students will be added to it.';
 
-// Buttons
+// Buttons.
 $string['process']                 = 'Process';
 $string['backtocourse']            = 'Back to course';
 
-// Results
+// Results.
 $string['results']                 = 'Results';
-$string['resultssummary']          = 'Processing complete.';
 $string['groupcreated']            = 'Created group: {$a}';
 $string['studentadded']            = 'Added {$a->user} to group "{$a->group}"';
 $string['studentremoved']          = 'Removed {$a->user} from group "{$a->group}" (sync)';
@@ -62,14 +68,13 @@ $string['invalidline']             = 'Skipped invalid line (expected student,gro
 $string['nogroupselected']         = 'Please select an existing group or enter a new group name.';
 $string['processingdone']          = 'Done — {$a->added} added, {$a->removed} removed, {$a->skipped} skipped, {$a->errors} errors.';
 
-// Capabilities
+// Capabilities.
 $string['groupbulkops:use']        = 'Use the Bulk Group Operations tool';
 
-// Errors
-$string['nopermission']            = 'You do not have permission to manage groups in this course.';
-$string['invalidcourse']           = 'Invalid course.';
+// Privacy.
+$string['privacy:metadata']        = 'The Bulk Group Operations plugin does not store any personal data itself; it only adds and removes course group membership using core Moodle APIs.';
 
-// Validate / dry-run
+// Validate / dry-run.
 $string['validate']        = 'Validate (dry run)';
 $string['previewheading']  = 'Validation preview';
 $string['previewnotice']   = 'This is a dry run — no changes have been made. Review the plan below, then click <strong>Process</strong> to apply it.';
