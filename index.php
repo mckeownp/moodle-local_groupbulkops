@@ -24,12 +24,13 @@
 
 require_once(__DIR__ . '/../../config.php');
 require_once($CFG->libdir  . '/grouplib.php');
-require_once(__DIR__ . '/classes/form.php');
+require_once(__DIR__ . '/classes/form/advanced_form.php');
+require_once(__DIR__ . '/classes/form/fast_form.php');
 
 use local_groupbulkops\processor;
 
 // Parameters.
-$courseid   = required_param('id',         PARAM_INT);
+$courseid   = required_param('id', PARAM_INT);
 $activemode = optional_param('activemode', 'advanced', PARAM_ALPHA);
 
 // Auth & context.
@@ -78,7 +79,6 @@ if ($activemode === 'advanced' && ($data = $advancedform->get_data())) {
     $proc   = new processor($courseid, $dryrun);
     $proc->process_advanced($data->studentgrouplist, (bool)$data->syncmode);
     $results = $proc;
-
 } else if ($activemode === 'fast' && ($data = $fastform->get_data())) {
     require_sesskey();
     $dryrun = $fastform->is_validate();
@@ -135,17 +135,19 @@ if ($results !== null) {
         ]);
         foreach ($results->log as $entry) {
             $lineprefix = $entry['line'] !== null
-                ? html_writer::tag('span',
+                ? html_writer::tag(
+                    'span',
                     get_string('linenum', 'local_groupbulkops', $entry['line']),
-                    ['class' => 'badge bg-secondary me-2', 'style' => 'font-size:.8em'])
+                    ['class' => 'badge bg-secondary me-2', 'style' => 'font-size:.8em']
+                )
                 : '';
 
-            $icon = match($entry['type']) {
+            $icon = match ($entry['type']) {
                 'success'   => '✔ ',
-                'info'      => '→ ',   // Dry-run would-do.
+                'info'      => '→ ', // Dry-run would-do.
                 'warning'   => '⚠ ',
                 'danger'    => '✖ ',
-                'secondary' => '— ',   // Already a member / no-op.
+                'secondary' => '— ', // Already a member / no-op.
                 default     => '  ',
             };
             $cls = 'list-group-item list-group-item-' . $entry['type'] . ' py-1';
@@ -178,7 +180,8 @@ if ($activemode === 'fast') {
 }
 
 // Back link.
-echo html_writer::tag('p',
+echo html_writer::tag(
+    'p',
     html_writer::link(
         new moodle_url('/course/view.php', ['id' => $courseid]),
         get_string('backtocourse', 'local_groupbulkops'),

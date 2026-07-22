@@ -30,7 +30,6 @@ namespace local_groupbulkops\privacy;
  * core_group's own privacy provider.
  */
 class provider implements \core_privacy\local\metadata\null_provider {
-
     /**
      * Get the reason why this plugin has no privacy metadata to declare.
      *

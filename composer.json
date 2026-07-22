@@ -1,0 +1,21 @@
+{
+    "name": "mckeownp/moodle-local_groupbulkops",
+    "description": "Bulk Group Operations plugin for Moodle",
+    "type": "moodle-local",
+    "license": "GPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Paul McKeown",
+            "email": "paul.mckeown@canterbury.ac.nz"
+        }
+    ],
+    "minimum-stability": "stable",
+    "config": {
+        "allow-plugins": {
+            "dealerdirect/phpcodesniffer-composer-installer": true
+        }
+    },
+    "require-dev": {
+        "moodlehq/moodle-cs": "^3.7"
+    }
+}

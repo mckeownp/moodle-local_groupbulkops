@@ -107,3 +107,18 @@ Behat acceptance tests are in [`tests/behat`](tests/behat), covering
 navigation/permissions, both processing modes, the validate (dry-run)
 workflow, error handling, and student-lookup precedence. See
 [`tests/behat/README.md`](tests/behat/README.md) for how to run them.
+
+## Coding style
+
+The Moodle coding-style checker (`moodlehq/moodle-cs`, the same tool
+`moodle-plugin-ci` uses in CI) is a dev dependency, so local checks match CI
+exactly. To run it:
+
+```
+composer install
+vendor/bin/phpcs      # check
+vendor/bin/phpcbf     # auto-fix what it can
+```
+
+`phpcs.xml.dist` points these at the `moodle` standard and excludes
+`vendor/`, so no extra flags are needed.

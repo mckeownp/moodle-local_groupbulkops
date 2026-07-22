@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<ruleset name="local_groupbulkops">
+    <description>Moodle coding style for local_groupbulkops, matching the CI toolchain (moodlehq/moodle-cs).</description>
+
+    <file>.</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+
+    <rule ref="moodle"/>
+</ruleset>

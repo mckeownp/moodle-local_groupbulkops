@@ -29,7 +29,6 @@ use Behat\Mink\Exception\ExpectationException;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class behat_local_groupbulkops extends behat_base {
-
     /**
      * Resolve page instance URLs for "I am on the ... page" steps.
      *
@@ -62,7 +61,7 @@ class behat_local_groupbulkops extends behat_base {
     /**
      * Assert that a group with the given name exists in the given course.
      *
-     * @Then /^the group "(?P<group_string>(?:[^"]|\\")*)" should exist in course "(?P<course_string>(?:[^"]|\\")*)"$/
+     * @Then /^the group "(?P<group>[^"]*)" should exist in course "(?P<course>[^"]*)"$/
      * @param string $groupname the group name.
      * @param string $courseidentifier course idnumber, shortname or fullname.
      */
@@ -78,7 +77,7 @@ class behat_local_groupbulkops extends behat_base {
     /**
      * Assert that no group with the given name exists in the given course.
      *
-     * @Then /^the group "(?P<group_string>(?:[^"]|\\")*)" should not exist in course "(?P<course_string>(?:[^"]|\\")*)"$/
+     * @Then /^the group "(?P<group>[^"]*)" should not exist in course "(?P<course>[^"]*)"$/
      * @param string $groupname the group name.
      * @param string $courseidentifier course idnumber, shortname or fullname.
      */
@@ -94,7 +93,7 @@ class behat_local_groupbulkops extends behat_base {
     /**
      * Assert that a user is a member of a group.
      *
-     * @Then /^the user "(?P<user_string>(?:[^"]|\\")*)" should be a member of group "(?P<group_string>(?:[^"]|\\")*)" in course "(?P<course_string>(?:[^"]|\\")*)"$/
+     * @Then /^the user "(?P<user>[^"]*)" should be a member of group "(?P<group>[^"]*)" in course "(?P<course>[^"]*)"$/
      * @param string $username the username.
      * @param string $groupname the group name.
      * @param string $courseidentifier course idnumber, shortname or fullname.
@@ -115,7 +114,7 @@ class behat_local_groupbulkops extends behat_base {
     /**
      * Assert that a user is not a member of a group.
      *
-     * @Then /^the user "(?P<user_string>(?:[^"]|\\")*)" should not be a member of group "(?P<group_string>(?:[^"]|\\")*)" in course "(?P<course_string>(?:[^"]|\\")*)"$/
+     * @Then /^the user "(?P<user>[^"]*)" should not be a member of group "(?P<group>[^"]*)" in course "(?P<course>[^"]*)"$/
      * @param string $username the username.
      * @param string $groupname the group name.
      * @param string $courseidentifier course idnumber, shortname or fullname.
@@ -142,7 +141,7 @@ class behat_local_groupbulkops extends behat_base {
      * back to the site home to clear the error page, and only then asserts
      * that the permission error was shown.
      *
-     * @Then /^the current user should be denied direct access to the Bulk Group Operations page in course "(?P<course_string>(?:[^"]|\\")*)"$/
+     * @Then /^the current user should be denied direct access to the Bulk Group Operations page in course "(?P<course>[^"]*)"$/
      * @param string $courseidentifier course idnumber, shortname or fullname.
      */
     public function current_user_should_be_denied_bulk_group_operations_access(string $courseidentifier): void {

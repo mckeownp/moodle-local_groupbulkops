@@ -36,7 +36,6 @@ require_once($CFG->dirroot . '/group/lib.php');
  * are flagged exactly as they would be in a real run.
  */
 class processor {
-
     /** @var int Course ID */
     protected int $courseid;
 
@@ -49,18 +48,35 @@ class processor {
     /** @var array Result log entries, each: ['type' => string, 'msg' => string, 'line' => int|null] */
     public array $log = [];
 
-    /** @var int Counters */
+    /** @var int Number of group memberships added. */
     public int $added   = 0;
+
+    /** @var int Number of group memberships removed. */
     public int $removed = 0;
+
+    /** @var int Number of lines skipped (already a member, or not enrolled). */
     public int $skipped = 0;
+
+    /** @var int Number of errors encountered. */
     public int $errors  = 0;
 
+    /**
+     * Constructor.
+     *
+     * @param int  $courseid the course to operate on.
+     * @param bool $dryrun   when true, no database changes are made.
+     */
     public function __construct(int $courseid, bool $dryrun = false) {
         $this->courseid = $courseid;
         $this->dryrun   = $dryrun;
         $this->context  = \context_course::instance($courseid);
     }
 
+    /**
+     * Check whether this processor is running in dry-run mode.
+     *
+     * @return bool
+     */
     public function is_dryrun(): bool {
         return $this->dryrun;
     }
@@ -110,8 +126,11 @@ class processor {
 
             if (!is_enrolled($this->context, $user->id)) {
                 $this->log_warn(
-                    get_string('userenrolcheck', 'local_groupbulkops',
-                        (object)['user' => fullname($this->pad_name_fields($user))]),
+                    get_string(
+                        'userenrolcheck',
+                        'local_groupbulkops',
+                        (object)['user' => fullname($this->pad_name_fields($user))]
+                    ),
                     $displayline
                 );
                 $this->skipped++;
@@ -153,8 +172,12 @@ class processor {
      * @param string $newgroupname Name of group to create if groupid is 0.
      * @param bool   $syncmode     If true, unlisted members will be removed from the group.
      */
-    public function process_fast(string $rawlist, int $groupid, string $newgroupname,
-            bool $syncmode = false): void {
+    public function process_fast(
+        string $rawlist,
+        int $groupid,
+        string $newgroupname,
+        bool $syncmode = false
+    ): void {
         if ($groupid > 0) {
             $group = groups_get_group($groupid);
             if (!$group || $group->courseid != $this->courseid) {
@@ -189,8 +212,11 @@ class processor {
             }
             if (!is_enrolled($this->context, $user->id)) {
                 $this->log_warn(
-                    get_string('userenrolcheck', 'local_groupbulkops',
-                        (object)['user' => fullname($this->pad_name_fields($user))]),
+                    get_string(
+                        'userenrolcheck',
+                        'local_groupbulkops',
+                        (object)['user' => fullname($this->pad_name_fields($user))]
+                    ),
                     $displayline
                 );
                 $this->skipped++;
@@ -287,8 +313,11 @@ class processor {
 
         if ($alreadymember) {
             $this->log_info(
-                get_string('studentalreadymember', 'local_groupbulkops',
-                    (object)['user' => $username, 'group' => $group->name]),
+                get_string(
+                    'studentalreadymember',
+                    'local_groupbulkops',
+                    (object)['user' => $username, 'group' => $group->name]
+                ),
                 $lineno
             );
             $this->skipped++;
@@ -297,8 +326,11 @@ class processor {
 
         if ($this->dryrun) {
             $this->log_preview(
-                get_string('studentadded', 'local_groupbulkops',
-                    (object)['user' => $username, 'group' => $group->name]),
+                get_string(
+                    'studentadded',
+                    'local_groupbulkops',
+                    (object)['user' => $username, 'group' => $group->name]
+                ),
                 $lineno
             );
             $this->added++;
@@ -307,8 +339,11 @@ class processor {
 
         if (groups_add_member($group->id, $userid)) {
             $this->log_success(
-                get_string('studentadded', 'local_groupbulkops',
-                    (object)['user' => $username, 'group' => $group->name]),
+                get_string(
+                    'studentadded',
+                    'local_groupbulkops',
+                    (object)['user' => $username, 'group' => $group->name]
+                ),
                 $lineno
             );
             $this->added++;
@@ -334,8 +369,11 @@ class processor {
         foreach ($members as $member) {
             if (!in_array($member->id, $keepuserids)) {
                 $displayname = fullname($this->pad_name_fields($member)) . " ({$member->email})";
-                $msg = get_string('studentremoved', 'local_groupbulkops',
-                    (object)['user' => $displayname, 'group' => $group->name]);
+                $msg = get_string(
+                    'studentremoved',
+                    'local_groupbulkops',
+                    (object)['user' => $displayname, 'group' => $group->name]
+                );
 
                 if ($this->dryrun) {
                     $this->log_preview($msg);
@@ -360,10 +398,19 @@ class processor {
         return $user;
     }
 
+    /**
+     * Build a display name (full name + email) for a user, for logging.
+     *
+     * @param int $userid
+     * @return string
+     */
     protected function get_display_name(int $userid): string {
         global $DB;
-        $u = $DB->get_record('user', ['id' => $userid],
-            'firstname, lastname, email, firstnamephonetic, lastnamephonetic, middlename, alternatename');
+        $u = $DB->get_record(
+            'user',
+            ['id' => $userid],
+            'firstname, lastname, email, firstnamephonetic, lastnamephonetic, middlename, alternatename'
+        );
         if (!$u) {
             return "userid=$userid";
         }
@@ -371,27 +418,52 @@ class processor {
     }
 
     // Logging helpers.
-    /** Green: action was taken. */
+    /**
+     * Log a success: an action was taken (shown green).
+     *
+     * @param string   $msg
+     * @param int|null $line
+     */
     protected function log_success(string $msg, ?int $line = null): void {
         $this->log[] = ['type' => 'success', 'msg' => $msg, 'line' => $line];
     }
 
-    /** Blue: action would be taken (dry-run only). */
+    /**
+     * Log a preview: an action would be taken in a real run (shown blue, dry-run only).
+     *
+     * @param string   $msg
+     * @param int|null $line
+     */
     protected function log_preview(string $msg, ?int $line = null): void {
         $this->log[] = ['type' => 'info', 'msg' => $msg, 'line' => $line];
     }
 
-    /** Grey/muted: no change needed. */
+    /**
+     * Log an informational no-op: no change was needed (shown grey/muted).
+     *
+     * @param string   $msg
+     * @param int|null $line
+     */
     protected function log_info(string $msg, ?int $line = null): void {
         $this->log[] = ['type' => 'secondary', 'msg' => $msg, 'line' => $line];
     }
 
-    /** Amber: warning / sync removal. */
+    /**
+     * Log a warning, such as a sync removal (shown amber).
+     *
+     * @param string   $msg
+     * @param int|null $line
+     */
     protected function log_warn(string $msg, ?int $line = null): void {
         $this->log[] = ['type' => 'warning', 'msg' => $msg, 'line' => $line];
     }
 
-    /** Red: error. */
+    /**
+     * Log an error (shown red).
+     *
+     * @param string   $msg
+     * @param int|null $line
+     */
     protected function log_error(string $msg, ?int $line = null): void {
         $this->log[] = ['type' => 'danger', 'msg' => $msg, 'line' => $line];
         $this->errors++;
