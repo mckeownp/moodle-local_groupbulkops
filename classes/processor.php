@@ -251,7 +251,7 @@ class processor {
             $parts = explode("\t", $line);
             return trim($parts[0]);
         } else if (strpos($line, ',') !== false) {
-            $parts = str_getcsv($line);
+            $parts = str_getcsv($line, ',', '"', '\\');
             return trim($parts[0]);
         } else {
             return trim($line);
