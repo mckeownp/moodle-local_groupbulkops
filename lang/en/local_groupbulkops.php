@@ -54,7 +54,7 @@ $string['studentalreadymember']  = '{$a->user} was already in group "{$a->group}
 $string['studentgrouplist']      = 'Student–Group list';
 $string['studentgrouplist_help'] = 'Paste one entry per line in the format: <code>studentid_or_email,groupname</code><br>
 Two columns copied directly from a spreadsheet (tab-separated) are also accepted.<br>
-Example:<br><pre>jsmith@example.com,Tutorial-A\n1234567,Tutorial-B</pre>';
+Examples:<pre>jsmith@example.com,Tutorial-A<br>1234567,Tutorial-B</pre> or <pre>Lee Major|tab|Group2<br>Bingle Bonk|tab|Group3</pre>';
 $string['studentlist']           = 'Student list';
 $string['studentlist_help']      = 'Paste one student ID or email per line.';
 $string['studentremoved']        = 'Removed {$a->user} from group "{$a->group}" (sync)';
