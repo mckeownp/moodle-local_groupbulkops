@@ -24,6 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['addfailed']             = 'Failed to add {$a->user} to "{$a->group}"';
 $string['addonly']               = 'Add students to groups (keep existing members)';
 $string['advancedmode']          = 'Advanced mode (student,group per line)';
 $string['backtocourse']          = 'Back to course';
@@ -62,6 +63,7 @@ $string['syncmode']              = 'Sync mode';
 $string['syncmode_help']         = 'When checked, any student currently in one of the listed groups who is <strong>not</strong> in your list will be <strong>removed</strong> from that group. Use with care.';
 $string['targetgroup']           = 'Target group';
 $string['targetgroup_help']      = 'Select an existing group, or type a new group name in the box below to create it.';
+$string['unknownuser']           = 'User ID {$a}';
 $string['userenrolcheck']        = 'Warning: {$a->user} is not enrolled in this course — skipped';
 $string['usernotfound']          = 'User not found: {$a}';
 $string['validate']              = 'Validate (dry run)';

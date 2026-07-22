@@ -358,7 +358,14 @@ class processor {
             );
             $this->added++;
         } else {
-            $this->log_error("Failed to add $username to {$group->name}", $lineno);
+            $this->log_error(
+                get_string(
+                    'addfailed',
+                    'local_groupbulkops',
+                    (object)['user' => $username, 'group' => $group->name]
+                ),
+                $lineno
+            );
         }
     }
 
@@ -428,7 +435,7 @@ class processor {
             'firstname, lastname, email, firstnamephonetic, lastnamephonetic, middlename, alternatename'
         );
         if (!$u) {
-            return "userid=$userid";
+            return get_string('unknownuser', 'local_groupbulkops', $userid);
         }
         return fullname($this->pad_name_fields($u)) . " ({$u->email})";
     }
