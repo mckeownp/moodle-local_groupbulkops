@@ -27,6 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $string['addonly']               = 'Add students to groups (keep existing members)';
 $string['advancedmode']          = 'Advanced mode (student,group per line)';
 $string['backtocourse']          = 'Back to course';
+$string['bulk']                  = 'Bulk';
 $string['bulkgroupops']          = 'Bulk Group Operations';
 $string['fastmode']              = 'Fast mode (students → one group)';
 $string['groupbulkops:use']      = 'Use the Bulk Group Operations tool';
