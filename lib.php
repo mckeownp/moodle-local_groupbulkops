@@ -51,28 +51,27 @@ function local_groupbulkops_extend_navigation_course(
         new pix_icon('i/group', '')
     );
 
-
     // Try adding into Participants dropdown menu if it's there.
     $usersnode = $navigation->get('users');
     if (!$usersnode) {
-      return;
+        return;
     }
 
     // Container node with no action — its text becomes the optgroup heading.
     $bulknode = $usersnode->add_node(navigation_node::create(
-      get_string('bulk', 'local_groupbulkops'), // e.g. "Bulk"
-      null,
-      navigation_node::TYPE_CONTAINER,
-      null,
-      'local_groupbulkops'
+        get_string('bulk', 'local_groupbulkops'), // Heading for menu section, eg,  "Bulk".
+        null,
+        navigation_node::TYPE_CONTAINER,
+        null,
+        'local_groupbulkops'
     ));
 
     $bulknode->add_node(navigation_node::create(
-      get_string('bulkgroupops', 'local_groupbulkops'),
-      $url,
-      navigation_node::TYPE_SETTING,
-      null,
-      'local_groupbulkops_link',
-      new pix_icon('i/group', '')
+        get_string('bulkgroupops', 'local_groupbulkops'),
+        $url,
+        navigation_node::TYPE_SETTING,
+        null,
+        'local_groupbulkops_link',
+        new pix_icon('i/group', '')
     ));
 }
