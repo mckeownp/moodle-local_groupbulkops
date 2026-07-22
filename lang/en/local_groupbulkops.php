@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['addfailed']             = 'Failed to add {$a->user} to "{$a->group}"';
 $string['addonly']               = 'Add students to groups (keep existing members)';
-$string['advancedmode']          = 'Advanced mode (student,group per line)';
+$string['advancedmode']          = 'Advanced mode (<i>student,group</i> per line)';
 $string['backtocourse']          = 'Back to course';
 $string['bulk']                  = 'Bulk';
 $string['bulkgroupops']          = 'Bulk Group Operations';

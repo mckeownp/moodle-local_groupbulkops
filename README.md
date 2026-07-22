@@ -112,10 +112,16 @@ workflow, error handling, and student-lookup precedence. See
 
 The Moodle coding-style checker (`moodlehq/moodle-cs`, the same tool
 `moodle-plugin-ci` uses in CI) is a dev dependency, so local checks match CI
-exactly. To run it:
+exactly. To run it use the following command in the plugin's base folder, 
+this will setup phpcs and phpcbf in the vendor subfolder for you:
 
 ```
 composer install
+```
+
+Then you can check and fix as needed, eg,
+
+```
 vendor/bin/phpcs      # check
 vendor/bin/phpcbf     # auto-fix what it can
 ```
