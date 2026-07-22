@@ -239,6 +239,9 @@ class processor {
      *  1. idnumber — the institution's real student/staff ID (always tried first)
      *  2. email    — if the string contains '@'
      *  3. id       — internal Moodle DB PK, only as last resort for numeric values
+     *
+     * @param string $ident student idnumber, email, or user id.
+     * @return \stdClass|null the resolved user record, or null if not found.
      */
     protected function resolve_user(string $ident): ?\stdClass {
         global $DB;
@@ -266,6 +269,9 @@ class processor {
      * Return an existing group by name in this course, or — in live mode — create it.
      * In dry-run mode a non-existent group is returned as a fake object so the rest
      * of the preview can continue showing what would happen.
+     *
+     * @param string $name the group name to find or create.
+     * @return \stdClass|null the group record (real or, in dry-run, fake), or null on failure.
      */
     protected function get_or_create_group(string $name): ?\stdClass {
         global $DB;
@@ -304,6 +310,10 @@ class processor {
 
     /**
      * Add (or preview adding) a user to a group.
+     *
+     * @param int        $userid the user to add.
+     * @param \stdClass  $group  the group record (real or, in dry-run, fake).
+     * @param int|null   $lineno the source line number, for the log entry.
      */
     protected function add_member(int $userid, \stdClass $group, ?int $lineno = null): void {
         $username = $this->get_display_name($userid);
@@ -354,6 +364,9 @@ class processor {
 
     /**
      * Remove (or preview removing) members not in $keepuserids.
+     *
+     * @param \stdClass $group       the group record to sync.
+     * @param array     $keepuserids user ids that should remain members.
      */
     protected function sync_group(\stdClass $group, array $keepuserids): void {
         if ($group->id === 0) {
@@ -388,6 +401,9 @@ class processor {
 
     /**
      * Ensure all fields required by fullname() are present, defaulting to ''.
+     *
+     * @param \stdClass $user the user record to pad.
+     * @return \stdClass the same user record, with missing name fields set to ''.
      */
     protected function pad_name_fields(\stdClass $user): \stdClass {
         foreach (['firstnamephonetic', 'lastnamephonetic', 'middlename', 'alternatename'] as $field) {
