@@ -64,3 +64,50 @@ Feature: Fast mode bulk group assignment
     And I press "Process"
     Then I should see "Done — 2 added, 0 removed, 1 skipped, 0 errors."
     And I should see "Bob Beta (student3@example.com) was already in group"
+
+  Scenario: A comma-separated line uses only the first column as the student identifier
+    Given the following "users" exist:
+      | username | firstname | lastname | email         | idnumber |
+      | student4 | Bingle    | Bonk     | bbk@email.com | 2345234  |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student4 | C1     | student |
+    And I am on the "C1" "local_groupbulkops > Fast mode" page logged in as "teacher1"
+    When I set the field "Student list" to multiline:
+      """
+      2345234,Bingle,Bonk,bbk@email.com
+      """
+    And I set the field "Target group" to "Tutorial-A"
+    And I press "Process"
+    Then I should see "Done — 1 added, 0 removed, 0 skipped, 0 errors."
+    And the user "student4" should be a member of group "Tutorial-A" in course "C1"
+
+  Scenario: A tab-separated line uses only the first column, even when later columns contain commas
+    Given the following "users" exist:
+      | username | firstname | lastname | email         | idnumber |
+      | student4 | Bingle    | Bonk     | bbk@email.com | 2345234  |
+    And the following "course enrolments" exist:
+      | user     | course | role    |
+      | student4 | C1     | student |
+    And I am on the "C1" "local_groupbulkops > Fast mode" page logged in as "teacher1"
+    When I set the field "Student list" to multiline:
+      """
+      2345234	Bonk, Bingle	bbk@email.com
+      """
+    And I set the field "Target group" to "Tutorial-A"
+    And I press "Process"
+    Then I should see "Done — 1 added, 0 removed, 0 skipped, 0 errors."
+    And the user "student4" should be a member of group "Tutorial-A" in course "C1"
+
+  Scenario: An email identifier followed by extra comma-separated columns is still recognised, with whitespace trimmed
+    Given I am on the "C1" "local_groupbulkops > Fast mode" page logged in as "teacher1"
+    When I set the field "Student list" to multiline:
+      """
+      S1001 , Sam, Student
+      student2@example.com , Ana Alpha
+      """
+    And I set the field "Target group" to "Tutorial-A"
+    And I press "Process"
+    Then I should see "Done — 2 added, 0 removed, 0 skipped, 0 errors."
+    And the user "student1" should be a member of group "Tutorial-A" in course "C1"
+    And the user "student2" should be a member of group "Tutorial-A" in course "C1"

@@ -31,13 +31,13 @@ vendor/bin/behat --config ... local/groupbulkops/tests/behat/navigation.feature:
 | `advanced_mode.feature` | 6 | Add a student by idnumber; add by email; multiple students into multiple groups in one submission; automatic creation of missing groups; green success entry per student added; tab-separated spreadsheet paste. |
 | `advanced_sync.feature` | 2 | Sync mode removes existing members not in the list; add-only mode (default) keeps them. |
 | `advanced_validate.feature` | 5 | Validate shows the preview panel and dry-run notice; validate makes no database changes; unknown idnumber flagged red with a "Line N" badge; line missing the group name flagged invalid; validate-then-Process applies the changes. |
-| `fast_mode.feature` | 3 | Add students to an existing group chosen from the dropdown; create a new group by name; summary line counts (added/skipped mix). |
+| `fast_mode.feature` | 6 | Add students to an existing group chosen from the dropdown; create a new group by name; summary line counts (added/skipped mix); comma-delimited line uses only the first column; tab-delimited line uses only the first column even when later columns contain commas; surrounding whitespace around a delimited identifier is trimmed. |
 | `fast_sync.feature` | 3 | Sync mode removes existing members not in the list; add-only mode (default) keeps them; validate previews a sync removal without making changes. |
 | `fast_validate.feature` | 2 | Validate previews additions without making changes; unknown identifier flagged as an error. |
 | `error_cases.feature` | 4 | Red "User not found" for an unknown identifier; amber warning + skip for an unenrolled user; client-side error on an empty list (`@javascript`); validation error when fast mode has no group selected or entered. |
 | `user_lookup.feature` | 1 | A numeric identifier resolves via `idnumber` before the internal database id. |
 
-30 scenarios in total.
+33 scenarios in total.
 
 ## Custom steps (`behat_local_groupbulkops.php`)
 
@@ -107,5 +107,10 @@ the error page, and only then asserts that the permission error was shown.
 - **Multiline textarea input** uses the core step
   `I set the field "..." to multiline:` with a PyString (`"""`) block.
 - **The spreadsheet-paste scenario contains literal tab characters** inside its
-  PyString block (`advanced_mode.feature`). Keep them as real tabs — an editor
-  configured to convert tabs to spaces will silently break the scenario.
+  PyString block (`advanced_mode.feature`, and the tab-delimited scenario in
+  `fast_mode.feature`). Keep them as real tabs — an editor configured to
+  convert tabs to spaces will silently break the scenario.
+- **Fast mode's single-column list accepts comma- or tab-delimited paste
+  input, using only the first column** (`fast_mode.feature`). Tabs take
+  precedence over commas, so a tab-delimited line's later columns may
+  themselves contain commas without affecting which column is used.

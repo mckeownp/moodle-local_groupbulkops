@@ -198,7 +198,7 @@ class processor {
         $keepuserids = [];
         foreach ($lines as $lineno => $line) {
             $displayline = $lineno + 1;
-            $ident = trim($line);
+            $ident = $this->get_first_element(trim($line));
             if ($ident === '' || str_starts_with($ident, '#')) {
                 continue;
             }
@@ -232,6 +232,33 @@ class processor {
     }
 
     // Private helpers.
+
+
+    /**
+     * Return the first element of a line that is comma or tab delimited.
+     *
+     * If the line contains a tab character, it is treated as tab-delimited.
+     * Otherwise, if it contains a comma, it is treated as comma-delimited
+     * (respecting CSV quoting rules). If neither delimiter is present, the
+     * whole (trimmed) line is returned.
+     *
+     * @param string $line the raw line of text, possibly including a trailing newline.
+     * @return string the first element, or the full line if no delimiter is found.
+     */
+    protected function get_first_element(string $line): string {
+        $line = rtrim($line, "\r\n");
+        if (strpos($line, "\t") !== false) {
+            $parts = explode("\t", $line);
+            return trim($parts[0]);
+        } else if (strpos($line, ',') !== false) {
+            $parts = str_getcsv($line);
+            return trim($parts[0]);
+        } else {
+            return trim($line);
+        }
+    }
+
+
     /**
      * Resolve a student identifier to a user record.
      *

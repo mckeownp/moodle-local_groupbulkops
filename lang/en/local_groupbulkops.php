@@ -56,7 +56,9 @@ $string['studentgrouplist_help'] = 'Paste one entry per line in the format: <cod
 Two columns copied directly from a spreadsheet (tab-separated) are also accepted.<br>
 Examples:<pre>jsmith@example.com,Tutorial-A<br>1234567,Tutorial-B</pre> or <pre>Lee Major|tab|Group2<br>Bingle Bonk|tab|Group3</pre>';
 $string['studentlist']           = 'Student list';
-$string['studentlist_help']      = 'Paste one student ID or email per line.';
+$string['studentlist_help']      = 'Paste one student ID or email per line.<br><b>Note:</b> If a line is comma or tab delimited then the first item on the line is used. The rest are ignored.
+ Tabs take precedence, allowing for items with commas, just like in advanced mode.
+ This allows for pre-populating the list with something readable and allows you to paste in something for readable (eg, ID, Name, email)';
 $string['studentremoved']        = 'Removed {$a->user} from group "{$a->group}" (sync)';
 $string['syncgroups']            = 'Sync: remove unlisted students from listed groups';
 $string['syncmode']              = 'Sync mode';
