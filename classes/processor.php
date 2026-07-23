@@ -231,8 +231,92 @@ class processor {
         }
     }
 
+    /**
+     * Build a fast-mode student list roster from a group's current members.
+     *
+     * Each line is: identifier,firstname,lastname[,email] — comma-delimited
+     * and CSV-quoted so the result can be pasted straight back into the
+     * Student list box.
+     *
+     * The identifier column is chosen once for the whole roster: idnumber if
+     * every member has one, otherwise email if every member has one.
+     * Otherwise (some members are missing one or the other) it falls back to
+     * per-member choice — idnumber if present, else email, else a
+     * placeholder string. The email column is only appended when it was not
+     * already used as the identifier.
+     *
+     * @param int $groupid the group to build a roster from.
+     * @return string the roster, one student per line, or '' if the group
+     *                 does not belong to this course or has no members.
+     */
+    public function get_group_roster(int $groupid): string {
+        $group = groups_get_group($groupid);
+        if (!$group || $group->courseid != $this->courseid) {
+            return '';
+        }
+
+        $members = groups_get_members(
+            $groupid,
+            'u.id, u.idnumber, u.email, u.firstname, u.lastname',
+            'u.lastname ASC, u.firstname ASC'
+        );
+        if (empty($members)) {
+            return '';
+        }
+
+        $allhaveid    = true;
+        $allhaveemail = true;
+        foreach ($members as $member) {
+            $allhaveid    = $allhaveid && (trim($member->idnumber) !== '');
+            $allhaveemail = $allhaveemail && (trim($member->email) !== '');
+        }
+
+        $lines = [];
+        foreach ($members as $member) {
+            $hasid    = trim($member->idnumber) !== '';
+            $hasemail = trim($member->email) !== '';
+
+            if ($allhaveid) {
+                $useid = true;
+            } else if ($allhaveemail) {
+                $useid = false;
+            } else {
+                $useid = $hasid;
+            }
+
+            $fields   = [];
+            $fields[] = $useid
+                ? $member->idnumber
+                : ($hasemail ? $member->email : get_string('noidoremail', 'local_groupbulkops'));
+            $fields[] = $member->firstname;
+            $fields[] = $member->lastname;
+            if ($useid && $hasemail) {
+                $fields[] = $member->email;
+            }
+
+            $lines[] = $this->csv_line($fields);
+        }
+
+        return implode("\n", $lines);
+    }
+
     // Private helpers.
 
+
+    /**
+     * Build a single CSV-quoted, comma-delimited line from field values.
+     *
+     * @param array $fields the field values, in order.
+     * @return string the encoded line, with no trailing newline.
+     */
+    protected function csv_line(array $fields): string {
+        $fh = fopen('php://temp', 'r+');
+        fputcsv($fh, $fields, ',', '"', '\\');
+        rewind($fh);
+        $line = fgets($fh);
+        fclose($fh);
+        return rtrim($line, "\r\n");
+    }
 
     /**
      * Return the first element of a line that is comma or tab delimited.

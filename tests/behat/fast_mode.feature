@@ -111,3 +111,17 @@ Feature: Fast mode bulk group assignment
     Then I should see "Done — 2 added, 0 removed, 0 skipped, 0 errors."
     And the user "student1" should be a member of group "Tutorial-A" in course "C1"
     And the user "student2" should be a member of group "Tutorial-A" in course "C1"
+
+  Scenario: The populate button fills the student list from the target group's current members
+    Given the following "group members" exist:
+      | user     | group |
+      | student1 | TA    |
+    And I am on the "C1" "local_groupbulkops > Fast mode" page logged in as "teacher1"
+    When I set the field "Target group" to "Tutorial-A"
+    And I press "Populate list with current members ↓"
+    Then the field "Student list" matches value "S1001,Sam,Student,student1@example.com"
+
+  Scenario: Clicking the populate button without a target group shows a message
+    Given I am on the "C1" "local_groupbulkops > Fast mode" page logged in as "teacher1"
+    When I press "Populate list with current members ↓"
+    Then I should see "Please select an existing group to populate from."

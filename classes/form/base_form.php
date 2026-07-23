@@ -32,8 +32,13 @@ require_once($CFG->libdir . '/formslib.php');
 abstract class local_groupbulkops_base_form extends moodleform {
     /**
      * Add the sync mode radio selector (add-only vs sync).
+     *
+     * @param string $helpidentifier lang string identifier (plus its
+     *               '_help' counterpart) for the help icon, so each mode can
+     *               show wording specific to its own single-group vs
+     *               multi-group behaviour.
      */
-    protected function add_sync_mode_selector(): void {
+    protected function add_sync_mode_selector(string $helpidentifier = 'syncmode'): void {
         $mform = $this->_form;
 
         $radioarray   = [];
@@ -58,7 +63,7 @@ abstract class local_groupbulkops_base_form extends moodleform {
             ['<br>'],
             false
         );
-        $mform->addHelpButton('syncmodegroup', 'syncmode', 'local_groupbulkops');
+        $mform->addHelpButton('syncmodegroup', $helpidentifier, 'local_groupbulkops');
         $mform->setDefault('syncmode', 0);
     }
 

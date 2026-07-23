@@ -31,13 +31,13 @@ vendor/bin/behat --config ... local/groupbulkops/tests/behat/navigation.feature:
 | `advanced_mode.feature` | 6 | Add a student by idnumber; add by email; multiple students into multiple groups in one submission; automatic creation of missing groups; green success entry per student added; tab-separated spreadsheet paste. |
 | `advanced_sync.feature` | 2 | Sync mode removes existing members not in the list; add-only mode (default) keeps them. |
 | `advanced_validate.feature` | 5 | Validate shows the preview panel and dry-run notice; validate makes no database changes; unknown idnumber flagged red with a "Line N" badge; line missing the group name flagged invalid; validate-then-Process applies the changes. |
-| `fast_mode.feature` | 6 | Add students to an existing group chosen from the dropdown; create a new group by name; summary line counts (added/skipped mix); comma-delimited line uses only the first column; tab-delimited line uses only the first column even when later columns contain commas; surrounding whitespace around a delimited identifier is trimmed. |
+| `fast_mode.feature` | 8 | Add students to an existing group chosen from the dropdown; create a new group by name; summary line counts (added/skipped mix); comma-delimited line uses only the first column; tab-delimited line uses only the first column even when later columns contain commas; surrounding whitespace around a delimited identifier is trimmed; the populate button fills the list from the target group's current members; populate without a target group shows a message. |
 | `fast_sync.feature` | 3 | Sync mode removes existing members not in the list; add-only mode (default) keeps them; validate previews a sync removal without making changes. |
 | `fast_validate.feature` | 2 | Validate previews additions without making changes; unknown identifier flagged as an error. |
 | `error_cases.feature` | 4 | Red "User not found" for an unknown identifier; amber warning + skip for an unenrolled user; client-side error on an empty list (`@javascript`); validation error when fast mode has no group selected or entered. |
 | `user_lookup.feature` | 1 | A numeric identifier resolves via `idnumber` before the internal database id. |
 
-33 scenarios in total.
+35 scenarios in total.
 
 ## Custom steps (`behat_local_groupbulkops.php`)
 

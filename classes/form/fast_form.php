@@ -44,17 +44,6 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         $mform->addElement('hidden', 'mode', 'fast');
         $mform->setType('mode', PARAM_ALPHA);
 
-        // Student list.
-        $mform->addElement(
-            'textarea',
-            'studentlist',
-            get_string('studentlist', 'local_groupbulkops'),
-            ['rows' => 10, 'cols' => 60, 'style' => 'font-family:monospace']
-        );
-        $mform->setType('studentlist', PARAM_RAW);
-        $mform->addHelpButton('studentlist', 'studentlist', 'local_groupbulkops');
-        $mform->addRule('studentlist', null, 'required', null, 'client');
-
         // Existing group selector.
         $groupoptions = [0 => get_string('choosedots')];
         foreach ($groups as $gid => $gname) {
@@ -78,11 +67,52 @@ class local_groupbulkops_fast_form extends local_groupbulkops_base_form {
         $mform->setType('newgroupname', PARAM_TEXT);
         $mform->addHelpButton('newgroupname', 'newgroupname', 'local_groupbulkops');
 
+        // Populate button, its own row above the student list.
+        $mform->registerNoSubmitButton('populate');
+        $mform->addElement(
+            'submit',
+            'populate',
+            get_string('populatebutton', 'local_groupbulkops'),
+            ['class' => 'btn btn-secondary btn-sm']
+        );
+
+        // Student-Group list.
+        $mform->addElement(
+            'textarea',
+            'studentlist',
+            get_string('studentlist', 'local_groupbulkops'),
+            ['rows' => 15, 'cols' => 60, 'style' => 'font-family:monospace']
+        );
+        $mform->setType('studentlist', PARAM_RAW);
+        $mform->addHelpButton('studentlist', 'studentlist', 'local_groupbulkops');
+        $mform->addRule('studentlist', null, 'required', null, 'client');
+
         // Sync mode.
-        $this->add_sync_mode_selector();
+        $this->add_sync_mode_selector('syncmodefast');
 
         // Buttons: Validate + Process.
         $this->add_validate_process_buttons();
+    }
+
+    /**
+     * Check whether the "Populate list with current members" button was clicked.
+     *
+     * @return bool
+     */
+    public function is_populate_button_pressed(): bool {
+        return optional_param('populate', false, PARAM_RAW) !== false;
+    }
+
+    /**
+     * Overwrite the Student list textarea's value.
+     *
+     * Used after the populate button is clicked, to inject the freshly
+     * built roster in place of whatever was submitted.
+     *
+     * @param string $value the new textarea contents.
+     */
+    public function set_studentlist_value(string $value): void {
+        $this->_form->getElement('studentlist')->setValue($value);
     }
 
     /**

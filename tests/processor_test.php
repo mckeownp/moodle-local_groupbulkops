@@ -257,4 +257,147 @@ final class processor_test extends \advanced_testcase {
         $this->assertNotFalse($group);
         $this->assertTrue(groups_is_member($group->id, $student->id));
     }
+
+    // Populating the fast-mode list from a group: get_group_roster().
+
+    public function test_get_group_roster_uses_idnumber_for_all_when_every_member_has_one(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id]);
+        $a = self::getDataGenerator()->create_user([
+            'idnumber' => 'S1001', 'firstname' => 'Sam', 'lastname' => 'Student', 'email' => 'student1@example.com',
+        ]);
+        $b = self::getDataGenerator()->create_user([
+            'idnumber' => 'S1002', 'firstname' => 'Ana', 'lastname' => 'Alpha', 'email' => 'student2@example.com',
+        ]);
+        self::getDataGenerator()->enrol_user($a->id, $course->id, 'student');
+        self::getDataGenerator()->enrol_user($b->id, $course->id, 'student');
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $a->id]);
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $b->id]);
+
+        $proc = new processor($course->id);
+        $roster = $proc->get_group_roster($group->id);
+
+        $this->assertSame(
+            "S1002,Ana,Alpha,student2@example.com\nS1001,Sam,Student,student1@example.com",
+            $roster
+        );
+    }
+
+    public function test_get_group_roster_uses_email_for_all_when_idnumber_is_missing_for_one_member(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id]);
+        $withid = self::getDataGenerator()->create_user([
+            'idnumber' => 'S1001', 'firstname' => 'Sam', 'lastname' => 'Student', 'email' => 'student1@example.com',
+        ]);
+        $noid = self::getDataGenerator()->create_user([
+            'idnumber' => '', 'firstname' => 'Ana', 'lastname' => 'Alpha', 'email' => 'student2@example.com',
+        ]);
+        self::getDataGenerator()->enrol_user($withid->id, $course->id, 'student');
+        self::getDataGenerator()->enrol_user($noid->id, $course->id, 'student');
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $withid->id]);
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $noid->id]);
+
+        $proc = new processor($course->id);
+        $roster = $proc->get_group_roster($group->id);
+
+        // Not every member has an idnumber, but every member has an email,
+        // so email is used as the identifier for all — including the member
+        // who does have an idnumber, which is then simply not shown at all.
+        $this->assertSame(
+            "student2@example.com,Ana,Alpha\nstudent1@example.com,Sam,Student",
+            $roster
+        );
+    }
+
+    public function test_get_group_roster_falls_back_per_member_when_mixed(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id]);
+        $idonly = self::getDataGenerator()->create_user([
+            'idnumber' => 'S1001', 'firstname' => 'Sam', 'lastname' => 'Student', 'email' => '',
+        ]);
+        $emailonly = self::getDataGenerator()->create_user([
+            'idnumber' => '', 'firstname' => 'Ana', 'lastname' => 'Alpha', 'email' => 'student2@example.com',
+        ]);
+        $neither = self::getDataGenerator()->create_user([
+            'idnumber' => '', 'firstname' => 'Bob', 'lastname' => 'Beta', 'email' => '',
+        ]);
+        foreach ([$idonly, $emailonly, $neither] as $user) {
+            self::getDataGenerator()->enrol_user($user->id, $course->id, 'student');
+            self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $user->id]);
+        }
+
+        $proc = new processor($course->id);
+        $roster = $proc->get_group_roster($group->id);
+
+        // Not every member has an idnumber and not every member has an
+        // email, so each member's line is decided individually. The
+        // placeholder is quoted because it contains spaces (as fputcsv
+        // quotes any field containing a space, not just the delimiter).
+        $this->assertSame(
+            'student2@example.com,Ana,Alpha' . "\n"
+                . '"' . get_string('noidoremail', 'local_groupbulkops') . '",Bob,Beta' . "\n"
+                . 'S1001,Sam,Student',
+            $roster
+        );
+    }
+
+    public function test_get_group_roster_placeholder_line_has_no_trailing_comma(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id]);
+        $emailonly = self::getDataGenerator()->create_user([
+            'idnumber' => '', 'firstname' => 'Ana', 'lastname' => 'Alpha', 'email' => 'student2@example.com',
+        ]);
+        $neither = self::getDataGenerator()->create_user([
+            'idnumber' => '', 'firstname' => 'Bob', 'lastname' => 'Beta', 'email' => '',
+        ]);
+        self::getDataGenerator()->enrol_user($emailonly->id, $course->id, 'student');
+        self::getDataGenerator()->enrol_user($neither->id, $course->id, 'student');
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $emailonly->id]);
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $neither->id]);
+
+        $proc = new processor($course->id);
+        $roster = $proc->get_group_roster($group->id);
+        $lines = explode("\n", $roster);
+
+        $this->assertContains('"' . get_string('noidoremail', 'local_groupbulkops') . '",Bob,Beta', $lines);
+    }
+
+    public function test_get_group_roster_quotes_a_field_containing_a_comma(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id]);
+        $user = self::getDataGenerator()->create_user([
+            'idnumber' => 'S1001', 'firstname' => 'Sam', 'lastname' => 'Smith, Jr', 'email' => 'student1@example.com',
+        ]);
+        self::getDataGenerator()->enrol_user($user->id, $course->id, 'student');
+        self::getDataGenerator()->create_group_member(['groupid' => $group->id, 'userid' => $user->id]);
+
+        $proc = new processor($course->id);
+        $roster = $proc->get_group_roster($group->id);
+
+        $this->assertSame('S1001,Sam,"Smith, Jr",student1@example.com', $roster);
+    }
+
+    public function test_get_group_roster_returns_empty_string_for_empty_group(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $group = self::getDataGenerator()->create_group(['courseid' => $course->id]);
+
+        $proc = new processor($course->id);
+        $this->assertSame('', $proc->get_group_roster($group->id));
+    }
+
+    public function test_get_group_roster_returns_empty_string_for_a_group_in_another_course(): void {
+        $this->resetAfterTest();
+        $course = self::getDataGenerator()->create_course();
+        $othercourse = self::getDataGenerator()->create_course();
+        $othergroup = self::getDataGenerator()->create_group(['courseid' => $othercourse->id]);
+
+        $proc = new processor($course->id);
+        $this->assertSame('', $proc->get_group_roster($othergroup->id));
+    }
 }

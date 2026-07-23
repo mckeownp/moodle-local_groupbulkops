@@ -68,12 +68,22 @@ $fastform     = new local_groupbulkops_fast_form($pageurl, ['courseid' => $cours
 // Submission handling.
 $results = null;
 $dryrun  = false;
+$populatemessage = null;
 
 if ($advancedform->is_cancelled() || $fastform->is_cancelled()) {
     redirect(new moodle_url('/course/view.php', ['id' => $courseid]));
 }
 
-if ($activemode === 'advanced' && ($data = $advancedform->get_data())) {
+if ($activemode === 'fast' && $fastform->is_populate_button_pressed()) {
+    require_sesskey();
+    $existinggroupid = optional_param('existinggroup', 0, PARAM_INT);
+    if ($existinggroupid <= 0) {
+        $populatemessage = get_string('populateselectgroup', 'local_groupbulkops');
+    } else {
+        $proc = new processor($courseid);
+        $fastform->set_studentlist_value($proc->get_group_roster($existinggroupid));
+    }
+} else if ($activemode === 'advanced' && ($data = $advancedform->get_data())) {
     require_sesskey();
     $dryrun = $advancedform->is_validate();
     $proc   = new processor($courseid, $dryrun);
@@ -95,6 +105,10 @@ if ($activemode === 'advanced' && ($data = $advancedform->get_data())) {
 // Output.
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('managegroups', 'local_groupbulkops'));
+
+if ($populatemessage !== null) {
+    echo $OUTPUT->notification($populatemessage, 'warning');
+}
 
 // Results / preview block.
 if ($results !== null) {
